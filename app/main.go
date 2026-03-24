@@ -37,18 +37,36 @@ func main() {
 		// Remove leading/trailing whitespace (including newline) from the command - this ensures we can accurately compare the command against our builtins and handle it properly
 		command = strings.TrimSpace(command)
 		
+		// Parse command and arguments using strings.Fields()
+		// This splits the command line by whitespace, handling multiple spaces correctly
+		parts := strings.Fields(command)
+		
+		// Skip empty commands
+		if len(parts) == 0 {
+			continue
+		}
+		
+		// Extract the program name (first part) and arguments (rest)
+		programName := parts[0]
+		args := parts[1:]
+		
 		// TASK: Implement exit
 		// Check if user entered "exit" to terminate the shell - if the command is "exit", we break out of the loop, which will end the program
-		if command == "exit" {
+		if programName == "exit" {
 			break
-		} else if strings.HasPrefix(command, "echo ") {
+		} else if programName == "echo" {
 			// TASK: Implement echo
-			// Extract arguments after "echo " and print them to the console - this is a simple implementation of the echo command that just prints whatever follows it
-			fmt.Println(command[5:])
-		} else if strings.HasPrefix(command, "type ") {
+			// Extract arguments after "echo" and print them to the console - this is a simple implementation of the echo command that just prints whatever follows it
+			fmt.Println(strings.Join(args, " "))
+		} else if programName == "type" {
 			// TASK: Implement type
 			// Determine if a command is a builtin or unrecognized - extract the command name after "type " and check if it's in our builtins map
-			cmdToCheck := strings.TrimSpace(command[5:])
+			if len(args) == 0 {
+				fmt.Println("type: missing argument")
+				continue
+			}
+			
+			cmdToCheck := args[0]
 			
 			// First check if it's a builtin
 			if builtins[cmdToCheck] {
@@ -66,9 +84,25 @@ func main() {
 				}
 			}
 		} else {
-			// TASK: Handle invalid commands
-			// Print error message for any unrecognized command - this is the default case for any command that doesn't match our builtins
-			fmt.Println(command + ": command not found")
+			// TASK: Run external programs
+			// Check if programName is an executable in PATH
+			path, err := exec.LookPath(programName)
+			if err == nil {
+				// Found executable - create and run the command with arguments
+				cmd := exec.Command(path, args...)
+				
+				// Inherit stdout/stderr from parent process so output displays directly
+				cmd.Stdout = os.Stdout
+				cmd.Stderr = os.Stderr
+				cmd.Stdin = os.Stdin
+				
+				// Execute the command
+				cmd.Run()
+			} else {
+				// TASK: Handle invalid commands
+				// Print error message for any unrecognized command - this is the default case for any command that doesn't match our builtins
+				fmt.Println(programName + ": command not found")
+			}
 		}
 	}
 }
