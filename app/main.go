@@ -22,8 +22,10 @@ func main() {
 		
 		if command == "exit" {
 			break
+		} else if strings.HasPrefix(command, "echo ") {
+			fmt.Println(command[5:])
+		} else {
+			fmt.Println(command + ": command not found")
 		}
-		
-		fmt.Println(command + ": command not found")
 	}
 }
