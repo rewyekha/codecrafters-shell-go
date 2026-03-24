@@ -91,6 +91,10 @@ func main() {
 				// Found executable - create and run the command with arguments
 				cmd := exec.Command(path, args...)
 				
+				// Set argv[0] to the program name the user typed (not the full path)
+				// This is what real shells do - the program receives the name it was invoked with
+				cmd.Args = append([]string{programName}, args...)
+				
 				// Inherit stdout/stderr from parent process so output displays directly
 				cmd.Stdout = os.Stdout
 				cmd.Stderr = os.Stderr
