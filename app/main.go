@@ -6,21 +6,17 @@ import (
 	"os"
 )
 
-// Ensures gofmt doesn't remove the "fmt" import in stage 1 (feel free to remove this!)
-// var _ = fmt.Print
+var _ = fmt.Print
 
 func main() {
-	scanner := bufio.NewScanner(os.Stdin)
-	
+	reader := bufio.NewReader(os.Stdin)
 	for {
 		fmt.Print("$ ")
-		if scanner.Scan() {
-			fmt.Printf("%s: command not found\n", scanner.Text())
+		command, err := reader.ReadString('\n')
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Error reading input:", err)
+			os.Exit(1)
 		}
+		fmt.Println(command[:len(command)-1] + ": command not found")
 	}
 }
-
-// func main() {
-	// TODO: Uncomment the code below to pass the first stage
-	// fmt.Print("$ ")
-//}
