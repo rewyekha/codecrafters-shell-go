@@ -10,21 +10,26 @@ import (
 
 var _ = fmt.Print
 
-// parseCommand parses a command line with support for single quotes
+// parseCommand parses a command line with support for single and double quotes
 // Single quotes preserve all characters literally, including spaces
+// Double quotes also preserve spaces and special characters (variable expansion comes later)
 // Adjacent quoted strings are concatenated into a single argument
 func parseCommand(command string) []string {
 	var parts []string
 	var currentPart strings.Builder
 	inSingleQuote := false
+	inDoubleQuote := false
 	
 	for i := 0; i < len(command); i++ {
 		ch := command[i]
 		
-		if ch == '\'' {
-			// Toggle single quote state
+		if ch == '\'' && !inDoubleQuote {
+			// Toggle single quote state (but not if we're in double quotes)
 			inSingleQuote = !inSingleQuote
-		} else if ch == ' ' && !inSingleQuote {
+		} else if ch == '"' && !inSingleQuote {
+			// Toggle double quote state (but not if we're in single quotes)
+			inDoubleQuote = !inDoubleQuote
+		} else if ch == ' ' && !inSingleQuote && !inDoubleQuote {
 			// Space outside quotes is a delimiter
 			if currentPart.Len() > 0 {
 				parts = append(parts, currentPart.String())
