@@ -18,6 +18,7 @@ func main() {
 		"echo": true,
 		"exit": true,
 		"type": true,
+		"pwd":  true,
 	}
 	
 	// TASK: Implement a REPL (Read-Eval-Print Loop)
@@ -82,6 +83,15 @@ func main() {
 					// Not found in PATH either
 					fmt.Println(cmdToCheck + ": not found")
 				}
+			}
+		} else if programName == "pwd" {
+			// TASK: Implement pwd
+			// Print the current working directory - os.Getwd() returns the absolute path of the current directory
+			cwd, err := os.Getwd()
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "pwd: error getting current directory:", err)
+			} else {
+				fmt.Println(cwd)
 			}
 		} else {
 			// TASK: Run external programs
