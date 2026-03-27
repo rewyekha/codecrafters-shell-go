@@ -104,11 +104,22 @@ func main() {
 			
 			directory := args[0]
 			
+			// Handle home directory expansion (~)
+			if strings.HasPrefix(directory, "~") {
+				homeDir, err := os.UserHomeDir()
+				if err != nil {
+					fmt.Println("cd: " + directory + ": No such file or directory")
+					continue
+				}
+				// Replace ~ with the home directory path
+				directory = strings.Replace(directory, "~", homeDir, 1)
+			}
+			
 			// Try to change to the directory
 			err := os.Chdir(directory)
 			if err != nil {
 				// Print error in the format: cd: <directory>: No such file or directory
-				fmt.Println("cd: " + directory + ": No such file or directory")
+				fmt.Println("cd: " + args[0] + ": No such file or directory")
 			}
 		} else {
 			// TASK: Run external programs
