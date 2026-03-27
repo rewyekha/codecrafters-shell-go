@@ -19,6 +19,7 @@ func main() {
 		"exit": true,
 		"type": true,
 		"pwd":  true,
+		"cd":   true,
 	}
 	
 	// TASK: Implement a REPL (Read-Eval-Print Loop)
@@ -92,6 +93,22 @@ func main() {
 				fmt.Fprintln(os.Stderr, "pwd: error getting current directory:", err)
 			} else {
 				fmt.Println(cwd)
+			}
+		} else if programName == "cd" {
+			// TASK: Implement cd
+			// Change directory to the specified path
+			if len(args) == 0 {
+				fmt.Println("cd: missing argument")
+				continue
+			}
+			
+			directory := args[0]
+			
+			// Try to change to the directory
+			err := os.Chdir(directory)
+			if err != nil {
+				// Print error in the format: cd: <directory>: No such file or directory
+				fmt.Println("cd: " + directory + ": No such file or directory")
 			}
 		} else {
 			// TASK: Run external programs
