@@ -10,6 +10,40 @@ import (
 
 var _ = fmt.Print
 
+// parseCommand parses a command line with support for single quotes
+// Single quotes preserve all characters literally, including spaces
+// Adjacent quoted strings are concatenated into a single argument
+func parseCommand(command string) []string {
+	var parts []string
+	var currentPart strings.Builder
+	inSingleQuote := false
+	
+	for i := 0; i < len(command); i++ {
+		ch := command[i]
+		
+		if ch == '\'' {
+			// Toggle single quote state
+			inSingleQuote = !inSingleQuote
+		} else if ch == ' ' && !inSingleQuote {
+			// Space outside quotes is a delimiter
+			if currentPart.Len() > 0 {
+				parts = append(parts, currentPart.String())
+				currentPart.Reset()
+			}
+		} else {
+			// Regular character or space inside quotes
+			currentPart.WriteByte(ch)
+		}
+	}
+	
+	// Add the last part if any
+	if currentPart.Len() > 0 {
+		parts = append(parts, currentPart.String())
+	}
+	
+	return parts
+}
+
 func main() {
 	reader := bufio.NewReader(os.Stdin)
 	
@@ -39,9 +73,9 @@ func main() {
 		// Remove leading/trailing whitespace (including newline) from the command - this ensures we can accurately compare the command against our builtins and handle it properly
 		command = strings.TrimSpace(command)
 		
-		// Parse command and arguments using strings.Fields()
-		// This splits the command line by whitespace, handling multiple spaces correctly
-		parts := strings.Fields(command)
+		// Parse command and arguments with support for single quotes
+		// This handles quoted strings properly, preserving spaces inside quotes
+		parts := parseCommand(command)
 		
 		// Skip empty commands
 		if len(parts) == 0 {
