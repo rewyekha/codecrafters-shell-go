@@ -24,11 +24,29 @@ func parseCommand(command string) []string {
 	for i := 0; i < len(command); i++ {
 		ch := command[i]
 		
-		if ch == '\\' && !inSingleQuote && !inDoubleQuote {
-			// Backslash escapes the next character (only outside quotes)
-			if i+1 < len(command) {
-				i++ // Move to next character
-				currentPart.WriteByte(command[i]) // Add the escaped character literally
+		if ch == '\\' && !inSingleQuote {
+			if inDoubleQuote {
+				// Backslash in double quotes only escapes certain characters: ", \, $, `, and newline
+				if i+1 < len(command) {
+					nextChar := command[i+1]
+					// Check if the next character is escapable
+					if nextChar == '"' || nextChar == '\\' || nextChar == '$' || nextChar == '`' || nextChar == '\n' {
+						i++ // Move to next character
+						currentPart.WriteByte(nextChar) // Add the escaped character literally
+					} else {
+						// Backslash is literal if it doesn't escape a special character
+						currentPart.WriteByte(ch)
+					}
+				} else {
+					// Backslash at end of string is literal
+					currentPart.WriteByte(ch)
+				}
+			} else {
+				// Backslash escapes the next character (only outside quotes)
+				if i+1 < len(command) {
+					i++ // Move to next character
+					currentPart.WriteByte(command[i]) // Add the escaped character literally
+				}
 			}
 		} else if ch == '\'' && !inDoubleQuote {
 			// Toggle single quote state (but not if we're in double quotes)
